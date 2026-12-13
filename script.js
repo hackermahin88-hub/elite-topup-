@@ -272,7 +272,7 @@ function completePayment(){
     
     .catch((err) => {
       console.error("Backend error:", err)
-{
+}
     
 
 
