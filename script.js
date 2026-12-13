@@ -290,9 +290,10 @@ fetch(`${BACKEND_URL}/api/topup`,
     status: newOrder.st
   })
 })
-  .then((res) => res.json(
-  .then((data) => {
-    console.log("Backend response:", data);
+  .then((res) => res.json())
+    .then((data) => {
+      console.log("Backend response:", data);
+    })
   })
   .catch((err) => {
     console.error("Backend error:", err);
