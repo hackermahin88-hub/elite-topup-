@@ -245,7 +245,6 @@ function completePayment(){
     st: payMode==="wallet" ? "Completed" : "Pending"
   });
   setOrders(list);
-  syncBadge();
   toast("পেমেন্ট কনফার্ম হয়েছে! হোমে ফিরছি...");
   setTimeout(() => showView("home"), 600);
 
@@ -268,10 +267,12 @@ function completePayment(){
   })
     .then((res) => res.json())
     .then((data) => {
-      console.log("Backend response:", data)
-    
+      console.log("Backend response:", data);
+    })
     .catch((err) => {
-      console.error("Backend error:", err)
+      console.error("Backend error:", err);
+    });
+}
 }
     
 
