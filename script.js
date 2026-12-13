@@ -246,7 +246,31 @@ function completePayment(){
   });
   setOrders(list);
   syncBadge();
-  toast("পেমেন্ট কনফার্ম হয়েছে! হোমে ফিরছি...");
+  toast("পেমেন্ট কনফার্ম হয়েছে! হোমে ফিরছিconst BACKEND_URL = "https://backbend-c2pe.onrender.com";
+
+const newOrder = list[0];
+
+fetch(`${BACKEND_URL}/api/topup`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify({
+    orderId: newOrder.id,
+    uid: pendingAcc,
+    packageId: newOrder.pkg,
+    amount: newOrder.tk,
+    accountInfo: newOrder.acc,
+    status: newOrder.st
+  })
+})
+  .then((res) => res.json())
+  .then((data) => {
+    console.log("Backend response:", data);
+  })
+  .catch((err) => {
+    console.error("Backend error:", err);
+  }); ...");
   setTimeout(() => showView("home"), 600);
 }
 
