@@ -268,21 +268,20 @@ function completePayment(){
   })
     .then((res) => res.json())
     .then((data) => {
-      console.log("Backend response:", data);
-    })
+      console.log("Backend response:", data)
+    
     .catch((err) => {
-      console.error("Backend error:", err);
-    });
-}
-    });
-}
+      console.error("Backend error:", err)
+{
+    
 
-fetch(`${BACKEND_URL}/api/topup`, {
+
+fetch(`${BACKEND_URL}/api/topup`, 
   method: "POST",
   headers: {
     "Content-Type": "application/json"
   },
-  body: JSON.stringify({
+  body: JSON.stringify(
     orderId: newOrder.id,
     uid: pendingAcc,
     packageId: newOrder.pkg,
@@ -291,7 +290,7 @@ fetch(`${BACKEND_URL}/api/topup`, {
     status: newOrder.st
   })
 })
-  .then((res) => res.json())
+  .then((res) => res.json(
   .then((data) => {
     console.log("Backend response:", data);
   })
