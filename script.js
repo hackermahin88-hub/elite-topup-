@@ -269,4 +269,42 @@ function renderUserOrders(){
 
 function toast(m){ const t=document.getElementById("toast"); t.textContent=m; t.classList.remove("hidden"); setTimeout(()=>t.classList.add("hidden"),2500); }
 
-init();
+init();const BACKEND_URL = "https://backbend-c2pe.onrender.com";
+
+// অর্ডার সাবমিট করার ফাংশন (ফর্ম বা বাটনের সাথে যুক্ত করবেন)
+async function sendOrderToBackend({ uid, packageId, trxId, paymentMethod, amount }) {
+  try {
+    const response = await fetch(`${BACKEND_URL}/api/topup`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        uid: uid,
+        packageId: packageId,
+        trxId: trxId,
+        paymentMethod: paymentMethod,
+        amount: amount
+      })
+    });
+
+    const result = await response.json();
+    return result;
+  } catch (error) {
+    return {
+      success: false,
+      message: "সার্ভারের সাথে সংযোগ করা যাচ্ছে না",
+      error: error.message
+    };
+  }
+}
+
+// ব্যবহারের উদাহরণ:
+// const res = await sendOrderToBackend({
+//   uid: "123456789",
+//   packageId: "115_diamonds",
+//   trxId: "TRX987654",
+//   paymentMethod: "bKash",
+//   amount: 85
+// });
+// console.log(res);
