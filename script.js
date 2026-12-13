@@ -246,7 +246,7 @@ function completePayment(){
   });
   setOrders(list);
   syncBadge();
-  toast("পেমেন্ট কনফার্ম হয়েছে! হোমে ফিরছি...")
+  toast("পেমেন্ট কনফার্ম হয়েছে! হোমে ফিরছি...");
   setTimeout(() => showView("home"), 600);
 
   const BACKEND_URL = "https://backbend-c2pe.onrender.com";
@@ -272,6 +272,8 @@ function completePayment(){
     })
     .catch((err) => {
       console.error("Backend error:", err);
+    });
+}
     });
 }
 
