@@ -1,3 +1,5 @@
+const BACKEND_URL = "https://backbend-1.onrender.com";
+
 const KEYS = {
   notice: "elite_topup_notice",
   orders: "elite_topup_orders",
@@ -45,7 +47,51 @@ const SOCIAL = [
   ["Facebook Video View",45,"fa-play","social"]
 ];
 
-let logged=false, bal=5000, cur=null, selIdx=0, payMode="wallet", pendingAcc="";
+let logged=false, bal=0, cur=null, selIdx=0, payMode="wallet", pendingAcc="";
+
+function parseBalanceFromResponse(data){
+  if(!data || typeof data !== "object") return 0;
+  const raw =
+    data.balance ??
+    data.wallet ??
+    data.amount ??
+    data.data?.balance ??
+    data.data?.wallet ??
+    0;
+  const num = Number(raw);
+  return Number.isFinite(num) ? num : 0;
+}
+
+function updateWalletUI(){
+  const loginBtn = document.getElementById("loginBtn");
+  const walletBalShow = document.getElementById("walletBalShow");
+  const walletSubTxt = document.getElementById("walletSubTxt");
+  if(loginBtn && logged){
+    loginBtn.textContent = `Wallet: ${bal} TK`;
+  }
+  if(walletBalShow){
+    walletBalShow.textContent = bal;
+  }
+  if(walletSubTxt){
+    walletSubTxt.textContent = logged ? `ব্যালেন্স: ${bal} TK` : "লগইন করে ব্যালেন্স থেকে পেমেন্ট করুন";
+  }
+}
+
+async function fetchBackendBalance(){
+  try {
+    const res = await fetch(`${BACKEND_URL}/api/balance`);
+    const data = await res.json();
+    console.log("Balance API response:", data);
+    if(res.ok){
+      bal = parseBalanceFromResponse(data);
+      updateWalletUI();
+    }
+    return data;
+  } catch (err) {
+    console.error("Error fetching balance:", err);
+    return null;
+  }
+}
 
 function getOrders(){
   try { return JSON.parse(localStorage.getItem(KEYS.orders) || "[]"); }
@@ -129,6 +175,7 @@ function init(){
   document.getElementById("othersGrid").innerHTML = OTHERS.map(o=>`<div class="item-card" onclick="openCustom('${o[0]}',${o[1]},'${o[3]}')"><div class="tile purple"><span>OFFER</span><i class="fa-solid ${o[2]}"></i><span>TOPUP</span></div><p>${o[0]}</p></div>`).join("");
   document.getElementById("socialGrid").innerHTML = SOCIAL.map(s=>`<div class="item-card" onclick="openCustom('${s[0]}',${s[1]},'${s[3]}')"><div class="tile gold"><span>AD</span><i class="${s[2].includes('fa-brands')?s[2]:'fa-solid '+s[2]}"></i><span>BOOST</span></div><p>${s[0]}</p></div>`).join("");
   syncBadge();
+  fetchBackendBalance();
 }
 
 function openCustom(title, price, mode="uid"){
@@ -207,32 +254,59 @@ function updatePayBtn(){
     : (payMode==="wallet" ? `Confirm Wallet Payment (${tk} TK)` : `Submit bKash/Nagad/Rocket Payment (${tk} TK)`);
 }
 
-function loginDemo(){
+async function loginDemo(){
   logged = true;
-  document.getElementById("loginBtn").textContent = `Wallet: ${bal} TK`;
-  document.getElementById("walletBalShow").textContent = bal;
-  document.getElementById("walletSubTxt").textContent = `ব্যালেন্স: ${bal} TK`;
+  await fetchBackendBalance();
+  updateWalletUI();
   updatePayBtn();
   toast("লগইন সফল হয়েছে!");
 }
 
-function completePayment(){
+async function completePayment(){
   if(!cur || !pendingAcc) return;
-  if(!logged){ loginDemo(); return; }
+  if(!logged){ await loginDemo(); return; }
 
   const pkg = cur.pkgs[selIdx];
   let methodLabel = "Wallet";
+  let orderStatus = "Pending";
 
   if(payMode==="wallet"){
     if(bal < pkg[1]){ toast("Wallet ব্যালেন্স কম!"); return; }
-    bal -= pkg[1];
-    document.getElementById("loginBtn").textContent = `Wallet: ${bal} TK`;
-    document.getElementById("walletBalShow").textContent = bal;
+
+    toast("B2B সার্ভারের সাথে কানেক্ট হচ্ছে...");
+    try {
+      const res = await fetch(`${BACKEND_URL}/api/topup`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product: cur.title,
+          package_name: pkg[0],
+          amount: pkg[1],
+          uid: pendingAcc,
+          account: pendingAcc
+        })
+      });
+      const apiRes = await res.json().catch(() => ({}));
+      console.log("Topup API response:", apiRes);
+
+      if(!res.ok || apiRes.success === false || apiRes.status === "failed" || apiRes.error){
+        toast(apiRes.message || apiRes.error || "Topup API অর্ডার ব্যর্থ হয়েছে!");
+        return;
+      }
+
+      orderStatus = apiRes.status || "Completed";
+      await fetchBackendBalance();
+    } catch (err) {
+      console.error("Topup request failed:", err);
+      toast("ব্যাকএন্ড সার্ভারে সংযোগ করা যাচ্ছে না!");
+      return;
+    }
   } else {
     const ch = document.getElementById("channelSel").value;
     const trx = document.getElementById("trxInp").value.trim();
     if(!trx){ toast("Sender Number বা TrxID দিন!"); return; }
     methodLabel = `${ch} (${trx})`;
+    orderStatus = "Pending";
   }
 
   const list = getOrders();
@@ -242,7 +316,7 @@ function completePayment(){
     pkg: pkg[0],
     tk: pkg[1],
     acc: `${pendingAcc} [${methodLabel}]`,
-    st: payMode==="wallet" ? "Completed" : "Pending"
+    st: orderStatus
   });
   setOrders(list);
   syncBadge();
@@ -256,6 +330,7 @@ function showView(v){
   if(v==="home"){
     applyAdminSettings();
     syncBadge();
+    fetchBackendBalance();
   }
   if(v==="orders") renderUserOrders();
 }
