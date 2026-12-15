@@ -1,1 +1,371 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELITE TOPUP — ডায়মন্ড টপআপ</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    :root {
+      --primary: #ef233c;
+      --primary-dark: #c9182e;
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #1b2232;
+      --muted: #667085;
+      --border: #e4e7ec;
+      --accent-soft: #fff1f3;
+    }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 70px; }
+    .hidden { display: none !important; }
+
+    .topbar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .brand { font-size: 20px; font-weight: 900; color: var(--primary); cursor: pointer; letter-spacing: 0.5px; }
+    .nav-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .nav-btn {
+      background: #f8f9fc;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .login-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container { max-width: 960px; margin: 18px auto; padding: 0 14px; }
+
+    .sec-title { font-size: 17px; font-weight: 800; margin: 18px 0 10px; }
+    .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 12px; }
+    .p-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .p-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+    .p-icon { font-size: 26px; color: var(--primary); margin-bottom: 8px; }
+    .p-name { font-size: 13px; font-weight: 700; line-height: 1.35; }
+
+    .product-head {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .product-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2b2d42, #ef233c);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      flex-shrink: 0;
+    }
+    .badge-fast {
+      display: inline-block;
+      margin-top: 6px;
+      background: #fff6e5;
+      color: #b54708;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .step-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .step-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-title { font-size: 16px; font-weight: 800; }
+
+    .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (min-width: 640px) { .pkg-grid { grid-template-columns: repeat(3, 1fr); } }
+    .pkg-item {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      background: #fff;
+      transition: 0.15s ease;
+    }
+    .pkg-item.active {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+    }
+    .pkg-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .radio-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      flex-shrink: 0;
+    }
+    .pkg-item.active .radio-dot {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .pkg-price { font-size: 13px; font-weight: 800; color: #f77f00; white-space: nowrap; }
+
+    .field-group { margin-bottom: 12px; }
+    .field-group:last-child { margin-bottom: 0; }
+    .field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .inp {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid #d0d5dd;
+      border-radius: 9px;
+      font-size: 14px;
+      outline: none;
+    }
+    .inp:focus { border-color: var(--primary); }
+
+    .pay-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .pay-card {
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      background: #fff;
+    }
+    .pay-card.active {
+      border-color: var(--primary);
+      background: var(--accent-soft);
+    }
+    .pay-card.active::before {
+      content: "✓";
+      position: absolute;
+      top: 0;
+      left: 0;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-top-left-radius: 10px;
+      border-bottom-right-radius: 8px;
+    }
+    .pay-title { font-size: 15px; font-weight: 800; margin-top: 6px; }
+    .pay-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .info-note { font-size: 13px; color: #475467; margin-bottom: 6px; }
+    .warn-note { font-size: 13px; color: #d92d20; font-weight: 700; margin-bottom: 12px; }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 13px 16px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .primary-btn:hover { background: var(--primary-dark); }
+
+    .rules-list { padding-left: 18px; font-size: 13px; color: #344054; line-height: 1.7; }
+
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { border: 1px solid var(--border); padding: 9px; font-size: 13px; text-align: left; }
+    th { background: #f8f9fc; }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #101828;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" onclick="showView('home')">ELITE TOPUP</div>
+    <div class="nav-right">
+      <button class="nav-btn" onclick="showView('home')">Home</button>
+      <button class="nav-btn" onclick="showView('orders')">Orders (<span id="ordCount">0</span>)</button>
+      <button class="login-btn" id="loginBtn" onclick="loginDemo()">Login</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="homeView">
+      <div class="sec-title">সব টপআপ প্যাকেজ</div>
+      <div class="grid-cards" id="productGrid"></div>
+    </section>
+
+    <section id="orderView" class="hidden">
+      <div class="product-head">
+        <div class="product-thumb"><i class="fa-solid fa-gem"></i></div>
+        <div>
+          <h2 id="pTitle" style="font-size: 19px; font-weight: 800;"></h2>
+          <div class="badge-fast"><i class="fa-solid fa-bolt"></i> ২ সেকেন্ডে টপআপ</div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-num">1</span>
+          <h3 class="step-title">Select Recharge</h3>
+        </div>
+        <div class="pkg-grid" id="pkgGrid"></div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-num">2</span>
+          <h3 class="step-title">Account Info</h3>
+        </div>
+
+        <div id="uidBox">
+          <div class="field-group">
+            <label class="field-label" for="uidInp">Player ID (UID)</label>
+            <input type="text" id="uidInp" class="inp" placeholder="Player ID (UID)" />
+          </div>
+        </div>
+
+        <div id="fbBox" class="hidden">
+          <div class="field-group">
+            <label class="field-label" for="accTypeSel">Account Type</label>
+            <select id="accTypeSel" class="inp">
+              <option value="Facebook">Facebook</option>
+              <option value="Google">Google</option>
+              <option value="VK">VK</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fbIdInp">Your Facebook Id / Number</label>
+            <input type="text" id="fbIdInp" class="inp" placeholder="Enter your Facebook Id / Number" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fbPassInp">Password</label>
+            <input type="text" id="fbPassInp" class="inp" placeholder="Enter Password" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="fbCodeInp">Backup Code / Your WhatsApp Number</label>
+            <input type="text" id="fbCodeInp" class="inp" placeholder="Backup Code / Your WhatsApp Number" />
+          </div>
+        </div>
+      </div>
+
+      <div class="step-box">
+        <div class="step-header">
+          <span class="step-num">3</span>
+          <h3 class="step-title">Select one option</h3>
+        </div>
+
+        <div class="pay-grid">
+          <div class="pay-card active" id="optWallet" onclick="setPay('wallet')">
+            <div><i class="fa-solid fa-wallet" style="font-size: 24px; color: #f77f00;"></i></div>
+            <div class="pay-title">ওয়ালেট</div>
+            <div class="pay-sub">Wallet Pay (ব্যালেন্স: <span id="walletBalTxt">0</span> TK)</div>
+          </div>
+
+          <div class="pay-card" id="optInstant" onclick="setPay('instant')">
+            <div><i class="fa-solid fa-mobile-screen-button" style="font-size: 24px; color: #e2136e;"></i></div>
+            <div class="pay-title">Auto Payment</div>
+            <div class="pay-sub">bKash / Nagad / Rocket</div>
+          </div>
+        </div>
+
+        <div id="instantFields" class="hidden" style="margin-bottom: 12px;">
+          <div class="field-group">
+            <label class="field-label" for="channelSel">Payment Method</label>
+            <select id="channelSel" class="inp">
+              <option value="bKash">bKash</option>
+              <option value="Nagad">Nagad</option>
+              <option value="Rocket">Rocket</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="trxInp">Sender Number / TrxID</label>
+            <input type="text" id="trxInp" class="inp" placeholder="যে নম্বর থেকে পাঠিয়েছেন বা TrxID দিন" />
+          </div>
+        </div>
+
+        <div class="info-note">প্রোডাক্ট কিনতে আপনার প্রয়োজন <strong id="needTk">0</strong> টাকা।</div>
+        <div class="warn-note" id="loginWarn">Please Login To Purchase</div>
+
+        <button class="primary-btn" id="mainActionBtn" onclick="submitOrder()">Login</button>
+      </div>
+
+      <div class="step-box">
+        <h4 style="font-size: 15px; font-weight: 800; margin-bottom: 8px;"><i class="fa-solid fa-file-lines"></i> Rules & Conditions</h4>
+        <ul class="rules-list" id="rulesList"></ul>
+      </div>
+    </section>
+
+    <section id="ordersView" class="hidden">
+      <div class="step-box">
+        <h3 class="step-title" style="margin-bottom: 12px;">আমার অর্ডারসমূহ</h3>
+        <div id="userOrders"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+                </html>
